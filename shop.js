@@ -1,3 +1,11 @@
+// 1点のPLA使用量。スライサー値(g)が分かれば null を数値に変更。
+const grams = {fps:null, savoye:null, chair:null, pot:null}
+const density=1.329, spoolYen=2600, earthYen=10000
+function basePrice(key,cm3){
+  const weight=grams[key] ?? cm3*density
+  if(!Number.isFinite(weight)||weight<=0) throw Error('重量を確認してください '+key)
+  return Math.ceil(weight/1000)*spoolYen*2
+}
 // 商品設定。価格と発送目安は仮設定です。
 const shopDomain = ''
 const filament = {'ウォールナットブラウン × ブラック':'linear-gradient(135deg,#895938 50%,#141414 50%)'}
@@ -15,7 +23,7 @@ const fpsColors = [
 const flowerIndex = data.length
 data.push({
   i:flowerIndex, name:'Flower Pen Stand', cat:1,
-  price:3800, days:'5〜7', size:'約 W139 × D144 × H100',
+  price:basePrice('fps',108.598), days:'5〜7', size:'約 W139 × D144 × H100',
   color:fpsColors[0][0], material:'eSUN マットPLA',
   desc:'中心の花形の筒にはペンを、高さの違う周囲のポケットにはクリップやケーブルを。花びらのように連なる曲面に、細かな縦の筋が陰影をつくります。筆記具やクリップは付属しません。',
   keywords:'花形 花型 ペン立て 文具 FPS ミント 白 黒 ピンク ブルー イエロー'
@@ -28,18 +36,18 @@ for (const [color,file,hex,id] of fpsColors) {
   fps.variants[color]=id
 }
 fps.images=fps.byColor[fps.colors[0]]
-let flowerChoice=0
+
 
 data.push({
-  i:1, name:'Savoye Pen Holder', cat:1, price:4800, days:'5〜7',
-  size:'W150 × D130 × H100', material:'PLA樹脂', color:'Milky White',
+  i:1, name:'Savoye Pen Holder', cat:1, price:basePrice('savoye',870.10), days:'5〜7',
+  size:'W220 × D160 × H140', material:'PLA樹脂', color:'Milky White',
   desc:'サヴォア邸のピロティと水平に連なる窓を、机の上に。屋上の曲面にペンを立て、足元の空間には小さなメモをしまえます。文具は付属しません。',
   keywords:'サヴォア邸 サボア邸 ペン立て 文具 ミルキーホワイト 白'
 })
 options[1]={images:['Savoye-Pen-Holder.webp','Savoye-Pen-Holder-In-Use.webp'],variants:{'Milky White':''}}
 
 data.push({
-  i:2, name:'The Chair (1/5)', cat:2, price:5800, days:'7〜10',
+  i:2, name:'The Chair (1/5)', cat:2, price:basePrice('chair',125.24), days:'7〜10',
   size:'約 W131.2 × D107.8 × H154.1', material:'PLA樹脂＋水性アクリル塗装',
   color:'ウォールナットブラウン × ブラック',
   desc:'背から肘掛けへ、一本の線のようにつながる曲面。The Chair を1/5スケールで再現した観賞用ミニチュアです。フレームはウォールナットブラウンに、座面は黒に塗り分けています。',
@@ -47,6 +55,34 @@ data.push({
 })
 options[2]={images:['The-Chair.webp'],variants:{'ウォールナットブラウン × ブラック':''}}
 
+
+const earthColors=[
+ ['赤茶色','rust','#b45c38'],['薄緑色','sage','#a4b590'],
+ ['黄土色','ochre','#c48c3d'],['ベージュ','beige','#d5bfa0']
+]
+const pot={i:3,name:'Facet Planter',cat:3,price:basePrice('pot',2036.86),
+ days:'10〜14',size:'約 W295 × D336 × H442',
+ material:'マットPLA',color:'Mint Green',
+ desc:'上下のパーツがかみ合い、菱形の面がひとつにつながる鉢。稜線が際立つマットPLAと、土の粒が細かな陰影をつくる土左官塗りから選べます。サイズは塗り前の上下セットの外寸です。植物は付属しません。',
+ keywords:'鉢植え 鉢 プランター 土左官塗り Vase21'}
+data.push(pot)
+const finishes=options[3]={colors:[],byColor:{},variants:{
+ 'Mint Green':'','Milky White':'','Deep Black':'','Peach Pink':'','Light Blue':'','Almond Yellow':'',
+ '土左官塗り・赤茶色':'','土左官塗り・薄緑色':'','土左官塗り・黄土色':'','土左官塗り・ベージュ':''
+}}
+for(const [k,[label,file,hex]] of [...fpsColors,...earthColors].entries()){
+ const color=k<fpsColors.length?label:'土左官塗り・'+label
+ filament[color]=hex
+ finishes.colors.push(color)
+ finishes.byColor[color]=['pot/'+file+'.webp']
+}
+finishes.images=finishes.byColor[pot.color]
+const isEarth=c=>c.startsWith('土左官塗り・')
+const priceFor=(p,c)=>p.price+(isEarth(c)?earthYen:0)
+const materialFor=(p,c)=>isEarth(c)?'PLA樹脂＋土左官塗り':p.material
+const choices=data.map(()=>0)
+const chosen=p=>p.colors[choices[p.i]]
+const currentPrice=p=>priceFor(p,chosen(p))
 for (const p of data) {
   const o = options[p.i] || {}
   p.images = o.images
@@ -54,7 +90,7 @@ for (const p of data) {
   p.byColor = o.byColor || {}
   p.variants = o.variants || {}
 }
-const cats=['All','Pen Holders','Miniatures']
+const cats=['All','Pen Holders','Miniatures','Planters']
 const yen=n=>'¥'+n.toLocaleString('ja-JP'), $=id=>document.getElementById(id), drawer=$('drawer')
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const photos=(p,c)=>p.byColor[c]?.length ? p.byColor[c] : p.images
@@ -74,7 +110,7 @@ try {
   }
 } catch {}
 const items=()=>lines.filter(l=>cart[l.key])
-const sum=()=>items().reduce((s,l)=>s+l.p.price*cart[l.key],0)
+const sum=()=>items().reduce((s,l)=>s+priceFor(l.p,l.color)*cart[l.key],0)
 function save(){
   try{localStorage.setItem(storageKey,JSON.stringify(cart))}catch{}
   $('count').textContent=Object.values(cart).reduce((s,n)=>s+n,0)
@@ -87,8 +123,8 @@ let n=$('sort').selectedIndex
 $('sortname').textContent=n?$('sort').value:'Sort by'
 let a=data.filter(p=>!cat||p.cat===cat)
 if(!n)a.sort((a,b)=>Number(b.i===flowerIndex)-Number(a.i===flowerIndex))
-if(n)a.sort((a,b)=>(a.price-b.price)*(n===1?1:-1))
-$('products').innerHTML=a.map(p=>`<button class="card" onclick="detail(${p.i})"><span class="photo"><img src="${esc(photos(p,p.colors[p.i===flowerIndex?flowerChoice:0])[0])}" alt="${esc(p.colors[p.i===flowerIndex?flowerChoice:0])}"></span><span class="desc"><span class="info"><span class="name">${esc(p.name)}</span><span class="price">${yen(p.price)}</span></span><span class="plus">+</span></span></button>`).join('')}
+if(n)a.sort((a,b)=>(currentPrice(a)-currentPrice(b))*(n===1?1:-1))
+$('products').innerHTML=a.map(p=>`<button class="card" onclick="detail(${p.i})"><span class="photo"><img src="${esc(photos(p,chosen(p))[0])}" alt="${esc(chosen(p))}"></span><span class="desc"><span class="info"><span class="name">${esc(p.name)}</span><span class="price">${yen(currentPrice(p))}</span></span><span class="plus">+</span></span></button>`).join('')}
 function show(t,h){$('title').textContent=t;$('panel').innerHTML=h;if(!drawer.open)drawer.showModal();drawer.scrollTop=0}
 drawer.onclick=e=>{if(e.clientX<drawer.getBoundingClientRect().left&&e.target===drawer)drawer.close()}
 const row=(a,b)=>`<div class="row spec"><span>${a}</span><span>${b}</span></div>`
@@ -110,6 +146,7 @@ sheet.textContent=`
 .gal-nav button[aria-current=true]{border-color:#262523}
 .gal-nav img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px}
 .filament{margin:16px 0;border:0;padding:0;min-width:0}
+.finish{font-size:13px;margin:10px 0 8px;font-weight:600}
 .filament legend{font-size:14px;padding:0;margin-bottom:9px}
 .filament label{display:inline-flex;position:relative;cursor:pointer;margin:0 6px 5px 0}
 .filament input{position:absolute;opacity:0}
@@ -131,7 +168,7 @@ function gallery(p,c,position=0){
       <span class="gal-count" aria-live="polite">1 / ${n}</span>`:''}</div>
     ${n>1?`<div class="gal-nav">${urls.map((u,k)=>
       `<button aria-current="${k===0}" aria-label="写真 ${k+1} を表示"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}`
-  $('photoNote').textContent=p.i===flowerIndex?c+' ｜ 色はシミュレーションです。実物とは異なる場合があります。':'画像はイメージです。実物とは色味や細部が異なる場合があります。'
+  $('photoNote').textContent=p.colors.length>1?c+' ｜ 色はシミュレーションです。実物とは異なる場合があります。':'画像はイメージです。実物とは色味や細部が異なる場合があります。'
   if(n===1)return
   const root=$('gallery'),track=root.querySelector('.gal-track')
   const thumbs=root.querySelectorAll('.gal-nav button'),count=root.querySelector('.gal-count')
@@ -179,20 +216,21 @@ function change(id,d){
   if(cart[key]<=0)delete cart[key]
   save();bag()
 }
-function detail(i,j=i===flowerIndex?flowerChoice:0){
+function detail(i,j=choices[i]){
   const p=data[i];q=1
   show(cats[p.cat]+' / '+String(i+1).padStart(2,'0'),`
     <div id="gallery"></div>
-    <h1>${esc(p.name)}</h1>${yen(p.price)} <small>（税込）</small>
-    ${p.colors.length===1 ? row(p.cat===2?'仕上げ':'カラー',chip(p.color)+' '+(p.color==='Milky White'?'ミルキーホワイト':esc(p.color))) : `<fieldset class="filament"><legend>フィラメントカラー</legend>
-    ${p.colors.map((c,k)=>`<label><input type="radio" name="filament" value="${k}" ${j===k?'checked':''}>
-      <span>${chip(c)}${esc(c)}</span></label>`).join('')}</fieldset>`}
+    <h1>${esc(p.name)}</h1><strong id="unitPrice" aria-live="polite">${yen(priceFor(p,p.colors[j]))}</strong> <small>（税込）</small>
+    ${p.colors.length===1 ? row(p.cat===2?'仕上げ':'カラー',chip(p.color)+' '+(p.color==='Milky White'?'ミルキーホワイト':esc(p.color))) : `<fieldset class="filament"><legend>${p===pot?'仕上げとカラー':'フィラメントカラー'}</legend>
+    ${p===pot?'<div class="finish">マットPLA</div>':''}
+    ${p.colors.map((c,k)=>`${p===pot&&k===fpsColors.length?'<div class="finish">土左官塗り　＋'+yen(earthYen)+'</div>':''}<label><input type="radio" name="filament" value="${k}" ${j===k?'checked':''}>
+      <span>${chip(c)}${esc(c.replace("土左官塗り・",""))}</span></label>`).join('')}</fieldset>`}
     <small class="color-note" id="photoNote"></small>
-    ${live?"":"<small>価格・発送目安は仮設定です。</small>"}<p>発送目安　ご注文から ${p.days} 営業日</p>
+    ${live?"":"<small>デモストアです。発送目安は仮設定です。</small>"}<p>発送目安　ご注文から ${p.days} 営業日</p>
     <div class="row"><div id="pick">${qty(1,-1)}</div>
     <button class="black" id="addColor" style="margin:0 0 0 14px">カートに追加　＋</button></div>
     <small role="alert" id="limit"></small>
-    <p>${esc(p.desc)}</p>${row('サイズ',esc(p.size)+' mm')+row('素材',esc(p.material))}
+    <p>${esc(p.desc)}</p>${row('サイズ',esc(p.size)+' mm')+row('素材','<span id="material">'+esc(materialFor(p,p.colors[j]))+'</span>')}
     <small>3Dプリントによる積層跡や色味には個体差があります。</small>`)
   gallery(p,p.colors[j])
   if(p.colors.length>1) drawer.querySelector('.filament').onchange=e=>{
@@ -202,7 +240,10 @@ function detail(i,j=i===flowerIndex?flowerChoice:0){
       const position=track.clientWidth ? Math.round(track.scrollLeft/track.clientWidth) : 0
       gallery(p,p.colors[j],position)
     }
-    if(i===flowerIndex){flowerChoice=j;render()}
+    choices[i]=j
+    $('unitPrice').textContent=yen(priceFor(p,p.colors[j]))
+    $('material').textContent=materialFor(p,p.colors[j])
+    render()
     $('limit').textContent=''
   }
   $('addColor').onclick=()=>{
@@ -216,7 +257,7 @@ function summary(edit){
   return items().map(l=>{
     const {p,color,j,key}=l,id=lines.indexOf(l)
     return `<div class="line"><img src="${esc(photos(p,color)[0])}" alt=""><div>
-      <div class="row"><button onclick="detail(${p.i},${j})">${esc(p.name)}</button>${yen(p.price*cart[key])}</div>
+      <div class="row"><button onclick="detail(${p.i},${j})">${esc(p.name)}</button>${yen(priceFor(p,color)*cart[key])}</div>
       <small>${chip(color)} ${esc(color)} / ${p.days} 営業日で発送</small>
       <div class="row">${edit?qty(cart[key],id)+`<button class="remove" onclick="change(${id},-99)">削除</button>`:'数量 '+cart[key]}</div>
       </div></div>`
@@ -229,8 +270,8 @@ if(live){location.assign('https://'+shopDomain+'/cart/'+items().map(p=>p.variant
 show('Checkout / デモ',summary(false)+row('国内送料（仮）',yen(800))+row('合計（税込）',yen(sum()+800))+'<p>決済のプレビューです。Shopify未接続のため、注文・請求・発送は発生しません。</p><button class="black" onclick="finishDemo()">デモ決済を試す　→</button><button class="outline" onclick="bag()">カートに戻る</button>')}
 function finishDemo(){show('Checkout / デモ','<h1>デモ決済完了</h1><p>'+yen(sum()+800)+' の購入フローを確認しました。実際の注文・請求はありません。</p>'+backButton);cart={};save()}
 function findItem(){show('Search','<input id="query" type="search" placeholder="商品名、色、カテゴリーで検索" oninput="results()"><div id="results"></div>');$('query').focus();results()}
-function results(){$('results').innerHTML=data.filter(p=>[p.name,...p.colors,p.keywords,cats[p.cat]].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim())).map(p=>`<button class="line" onclick="detail(${p.i})"><img src="${esc(photos(p,p.colors[p.i===flowerIndex?flowerChoice:0])[0])}" alt="">${esc(p.name)}　${yen(p.price)}</button>`).join('')||'<p>該当する商品はありません。</p>'}
+function results(){$('results').innerHTML=data.filter(p=>[p.name,...p.colors,p.keywords,cats[p.cat]].join(' ').toLowerCase().includes($('query').value.toLowerCase().trim())).map(p=>`<button class="line" onclick="detail(${p.i})"><img src="${esc(photos(p,chosen(p))[0])}" alt="">${esc(p.name)}　${yen(currentPrice(p))}</button>`).join('')||'<p>該当する商品はありません。</p>'}
 function menu(){show('Menu','<button class="outline" onclick="homePage()">Shop</button><button class="outline" onclick="about()">About</button><button class="outline" onclick="guide()">Shopping Guide</button>')}
 function about(){show('About TEKORA','<img class="hero" src="The-Chair.webp" alt="The Chair (1/5)"><h1>TEKORA</h1><p>TEKORA は、3Dプリントで暮らしの道具をつくるデザインスタジオです。</p><p>水平に連なる窓、花びらの重なり、椅子の背から肘掛けへ続く曲線。建築や自然、家具のかたちを、手のひらに収まるスケールで見つめ直します。</p>'+backButton)}
-function guide(){show('Shopping Guide','<h2>ご注文について</h2><p>'+(live?'カートからShopifyの購入画面で配送先とお支払い方法を指定してください。':'現在はサンプルストアです。掲載画像・価格・仕様・納期は仮のものです。デモ決済では注文されません。')+'</p><h2>発送と送料</h2><p>受注後に製作します。各商品ページの営業日数は発送までの目安です。複数商品はすべて揃い次第発送します。送料は購入画面でご確認ください。</p><h2>お手入れ</h2><p>乾いた柔らかい布で拭き、直射日光や高温になる場所を避けてください。ミニチュアは脚や肘掛けを引っ張らず、座面を支えてお持ちください。</p>'+backButton)}
+function guide(){show('Shopping Guide','<h2>ご注文について</h2><p>'+(live?'カートからShopifyの購入画面で配送先とお支払い方法を指定してください。':'現在はサンプルストアです。掲載画像はイメージです。デモ決済では注文されません。')+'</p><h2>発送と送料</h2><p>受注後に製作します。各商品ページの営業日数は発送までの目安です。複数商品はすべて揃い次第発送します。送料は購入画面でご確認ください。</p><h2>お手入れ</h2><p>乾いた柔らかい布で拭き、直射日光や高温になる場所を避けてください。ミニチュアは脚や肘掛けを引っ張らず、座面を支えてお持ちください。</p>'+backButton)}
 save();layout(false);render()

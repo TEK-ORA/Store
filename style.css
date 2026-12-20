@@ -496,3 +496,5 @@ h2 {
   }
 
 }
+#filters {flex-wrap:wrap}
+@media(min-width:1050px){#products:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}}
