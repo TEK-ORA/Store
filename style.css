@@ -180,7 +180,7 @@ main,footer {
 }
 
 .card:hover img {
-  transform: scale(1.045);
+  transform: scale(1.012);
 }
 
 .desc {
@@ -498,3 +498,11 @@ h2 {
 }
 #filters {flex-wrap:wrap}
 @media(min-width:1050px){#products:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.story-art{display:flex;gap:4px}
+.story-art img{width:calc(50% - 2px);object-fit:cover;aspect-ratio:4/5}
+.story h1{font:500 42px/1.2 Arial;letter-spacing:-2px}
+.story h2{font-size:clamp(15px,4.2vw,20px);margin:15px 0}
+.story p{font-size:14px;line-height:1.95}
+.origin{letter-spacing:.12em;font-size:14px;margin-top:32px}
+.story dl{display:grid;grid-template-columns:44% 56%;font-size:13px}
+.story dt,.story dd{padding:14px 0;border-top:1px solid #d5d2cb;margin:0}
