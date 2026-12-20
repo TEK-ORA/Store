@@ -1,0 +1,498 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #191917;
+  background: #fcfcfa;
+  font: 15px Arial,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  --p: 3.2vw;
+}
+
+button,input,select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button,select,summary {
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .65;
+}
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  vertical-align: middle;
+}
+
+header,nav,.row,.tools,.logo,#filters,.views,.desc,footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header {
+  height: 92px;
+  border-bottom: 1px solid #ddd;
+  padding: 0 var(--p);
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 40px;
+  letter-spacing: -2.7px;
+  gap: 10px;
+}
+
+.logo svg {
+  width: 42px;
+  height: 42px;
+  fill: currentColor;
+  stroke: none;
+}
+
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 36px;
+}
+
+nav button:first-child:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #ff531b;
+  border-radius: 100%;
+  margin: 0 8px 2px 0;
+}
+
+.tools {
+  gap: 26px;
+}
+
+.tools svg {
+  margin-right: 4px;
+}
+
+main,footer {
+  padding: 0 var(--p);
+}
+
+.bar {
+  margin: 36px 0 24px;
+}
+
+#filters {
+  gap: 7px;
+}
+
+#filters button {
+  padding: 9px 18px;
+  border: 1px solid #d4d4ce;
+  border-radius: 30px;
+  font-size: 14px;
+}
+
+#filters .active,.black {
+  background: #191917;
+  color: white;
+  border-color: #191917;
+}
+
+.views {
+  gap: 15px;
+}
+
+.views button {
+  color: #aaa;
+}
+
+.views .active {
+  color: #191917;
+}
+
+.views svg {
+  width: 19px;
+}
+
+.views label {
+  position: relative;
+  margin-right: 6px;
+  font-size: 14px;
+  border-right: 1px solid #ccc;
+  padding: 5px 22px 5px 0;
+}
+
+.views label svg {
+  width: 16px;
+  margin-left: 5px;
+}
+
+.views select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.views label:focus-within {
+  outline: 2px solid;
+}
+
+#products {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 38px 1.45vw;
+}
+
+.card {
+  text-align: left;
+  min-width: 0;
+}
+
+.photo {
+  display: block;
+  overflow: hidden;
+  background: #eee;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transition: transform .55s;
+}
+
+.card:hover {
+  opacity: 1;
+}
+
+.card:hover img {
+  transform: scale(1.045);
+}
+
+.desc {
+  margin-top: 16px;
+}
+
+.name {
+  font-size: 20px;
+  letter-spacing: -.65px;
+  font-weight: 500;
+}
+
+.price {
+  display: block;
+  font-size: 15px;
+  margin-top: 6px;
+  color: #555;
+}
+
+.plus {
+  font: 22px Arial;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.card:hover .plus {
+  background: #191917;
+  color: white;
+}
+
+#products.list {
+  display: block;
+}
+
+.list .card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid #ddd;
+  gap: 22px;
+}
+
+.list .photo {
+  width: 104px;
+}
+
+.list .desc {
+  margin: 0;
+  flex: 1;
+}
+
+.list .info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 85%;
+}
+
+footer {
+  margin-top: 80px;
+  padding-block: 30px;
+  border-top: 1px solid #ddd;
+  font-size: 13px;
+}
+
+dialog {
+  position: fixed;
+  margin: auto 0 auto auto;
+  border: none;
+  max-width: 100%;
+  width: 490px;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  background: #fcfcfa;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: #13110e59;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 1;
+  padding: 17px 6%;
+  border-bottom: 1px solid #ddd;
+  font-size: 17px;
+}
+
+.top button {
+  font-size: 27px;
+}
+
+#panel {
+  padding: 22px 6% 40px;
+}
+
+.hero {
+  display: block;
+  width: min(100%,43vh);
+  margin: auto;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  font-weight: 500;
+  margin: 22px 0 8px;
+}
+
+p,summary,small {
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+small {
+  color: #666;
+}
+
+p {
+  margin: 18px 0;
+}
+
+h2 {
+  font-weight: 500;
+  font-size: 19px;
+  margin: 28px 0 6px;
+}
+
+.spec,.line {
+  padding: 15px 0;
+  border-top: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.black,.outline {
+  padding: 17px;
+  width: 100%;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.outline {
+  border: 1px solid #aaa;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #ccc;
+}
+
+.qty button {
+  width: 33px;
+  height: 34px;
+}
+
+.line {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.line img {
+  width: 25%;
+}
+
+.line>div {
+  flex: 1;
+}
+
+.remove {
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+.total {
+  font-size: 20px;
+  margin: 25px 0;
+}
+
+#query {
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid;
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+#results button {
+  width: 100%;
+  text-align: left;
+}
+
+.mobile {
+  display: none;
+}
+
+@media(max-width:760px) {
+  body {
+    --p: 4vw;
+  }
+
+  header {
+    height: 70px;
+  }
+
+  .logo {
+    font-size: 30px;
+    gap: 6px;
+    letter-spacing: -2px;
+  }
+
+  .logo svg {
+    width: 32px;
+  }
+
+  .tools {
+    gap: 13px;
+  }
+
+  .mobile {
+    display: block;
+  }
+
+  nav,.carttext,.views label {
+    display: none;
+  }
+
+  .bar {
+    margin: 22px 0 17px;
+  }
+
+  #filters {
+    gap: 4px;
+  }
+
+  #filters button {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .views {
+    gap: 9px;
+  }
+
+  .views svg {
+    width: 16px;
+  }
+
+  #products {
+    grid-template-columns: repeat(2,1fr);
+    gap: 24px 3vw;
+  }
+
+  .name {
+    font-size: 16px;
+  }
+
+  .price {
+    font-size: 13px;
+  }
+
+  .desc {
+    margin-top: 10px;
+  }
+
+  .plus {
+    width: 25px;
+    height: 25px;
+    font-size: 17px;
+  }
+
+  .list .photo {
+    width: 74px;
+  }
+
+  .list .info {
+    display: block;
+  }
+
+  footer {
+    font-size: 11px;
+  }
+
+  .list .card {
+    gap: 12px;
+  }
+
+}
+
+@media(max-width:370px) {
+  #filters button {
+    padding: 7px;
+  }
+
+  .plus {
+    border: none;
+    width: 16px;
+  }
+
+}
