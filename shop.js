@@ -124,7 +124,7 @@ for(const [key,volume,size,description,initial,photo] of models){
  for(const [j,[label,file]] of (earthOnly?earthColors:[...fpsColors,...earthColors]).entries()){
    const path=light?'light/'+photo+'-'+file:'vessels/'+key+'-'+file
    const views=light?['-day','-night','-empty']:key==='Facet_Vault'?['-plant','','-top']:['-plant','']
-   byColor[colors[j]]=views.map(v=>path+v+(light?'.webp?v=15':'.webp?v=14'))
+   byColor[colors[j]]=views.map(v=>path+v+(light?'.webp?v=16':'.webp?v=14'))
  }
  data.push({i,name:light?'Light '+key.slice(-1):key.replaceAll('_',' '),cat:3,key,light,earthOnly,padding:key==='Light1'?25:30,cm3:volume,days:'10〜14',
    size:'約 '+size,material:'マットPLA',color:first,desc:description+' 植物は付属しません。',
