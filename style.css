@@ -506,3 +506,8 @@ h2 {
 .origin{letter-spacing:.12em;font-size:14px;margin-top:32px}
 .story dl{display:grid;grid-template-columns:44% 56%;font-size:13px}
 .story dt,.story dd{padding:14px 0;border-top:1px solid #d5d2cb;margin:0}
+@media(max-width:650px){
+ .bar{gap:12px;align-items:flex-start}
+ .bar .views{padding-top:6px;flex-shrink:0}
+ #filters{row-gap:7px}
+}

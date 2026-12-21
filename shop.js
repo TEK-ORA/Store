@@ -1,8 +1,9 @@
 // 1点のPLA使用量。スライサー値(g)が分かれば null を数値に変更。
-const grams = {fps:null, savoye:null, chair:null, pot:null,
+const grams = {Light1:null, Light2:null, Light3:null,fps:null, savoye:null, chair:null, pot:null,
  Porous_Totem:null,Tensile_Vessel:null,Bloom_Funnels:null,Facet_Vault:null,
  Four_Feet:null,Inflated_Diamond:null,Tilted_Loop:null}
 const density=1.329, spoolYen=2600, earthYen=10000
+const lightYen=2000
 const paintYen=3000, markup=1.5
 // ヤマト運輸・関東から関西、現金税込。三辺上限cm、重量上限kg、運賃円
 const rates=[[60,2,1060],[80,5,1350],[100,10,1650],[120,15,2170],
@@ -15,7 +16,7 @@ function quote(p){
  const material=spools*spoolYen+paint
  const dims=p.size.match(/[0-9.]+/g).map(Number)
  if(dims.length!==3||!dims.every(d=>d>0)) throw Error('寸法を確認してください '+p.key)
- const box=dims.map(mm=>Math.ceil((mm+2*allowanceMM)/10))
+ const box=dims.map(mm=>Math.ceil((mm+2*(p.padding??allowanceMM))/10))
  const total=box.reduce((a,b)=>a+b)
  const [w,d,h]=box
  // 段ボールと緩衝材の概算。箱表面積1m²あたり0.8kg＋緩衝材100g
@@ -24,7 +25,7 @@ function quote(p){
  const rate=rates.find(([limit,maxKg])=>total<=limit && kg<=maxKg)
  if(!rate)throw Error('宅急便の規格外 '+p.key)
  const [tier,,shipping]=rate
- return {weight,spools,paint,materialCost:material,box,total,packing,kg,tier,shipping,price:Math.round(material*markup)+shipping}
+ return {weight,spools,paint,materialCost:material,box,total,packing,kg,tier,shipping,price:Math.round(material*markup)+shipping+(p.light?lightYen:0)}
 }
 // 商品設定。価格と発送目安は仮設定です。
 const shopDomain = ''
@@ -94,7 +95,7 @@ for(const [k,[label,file,hex]] of [...fpsColors,...earthColors].entries()){
  const color=k<fpsColors.length?label:'土左官塗り・'+label
  filament[color]=hex
  finishes.colors.push(color)
- finishes.byColor[color]=['pot/'+file+'-plant.webp?v=8','pot/'+file+'.webp?v=8','pot/'+file+'-split.webp?v=8']
+ finishes.byColor[color]=['pot/'+file+'-plant.webp?v=14','pot/'+file+'.webp?v=14','pot/'+file+'-split.webp?v=14']
 }
 finishes.images=finishes.byColor[pot.color]
 
@@ -108,18 +109,27 @@ const models=[
  ['Inflated_Diamond',1200.554,'W419 × D413 × H420','菱形の面がふくらみながら連なる大ぶりの鉢。光の向きに合わせて凹凸の陰影が変わります。',7],
  ['Tilted_Loop',112.355,'W172 × D231 × H87','斜めに立ち上がる縁が、低く広がる台座へなめらかにつながります。見る方向によって開口の形が変化します。',4],
 ]
-// 個別のShopify IDは例えば Porous_Totem:{'Mint Green':'12345'} の形で登録
+// [製品名、PLA推定体積cm³、W/D/H、説明、初期色、写真番号]
+models.push(
+ ['Light1',3182.74+543.332+288.627,'W363 × D359 × H1103','床置きの照明付きプランター。細いくびれの上から葉を照らし、周囲の壁に小さな光の粒を映します。',6,1],
+ ['Light2',735.71674+735.80120,'W509 × D168 × H420','壁掛けの照明付きプランター。左右のパーツがひとつのくぼみを形づくり、奥からの光が葉の輪郭を浮かび上がらせます。左右一組で1点です。',7,3],
+ ['Light3',1665374*.5*3/1000,'W387 × D363 × H380','球形の照明付きプランター。大きな開口から植物を眺められ、夜は丸い孔を通った光がテーブルや壁に広がります。',9,2]
+)
+// 色ごとのShopify IDを登録。例 Light1:{'土左官塗り・赤茶色':'12345'}
 const planterVariants={}
-for(const [key,volume,size,description,initial] of models){
- const i=data.length, colors=[...finishes.colors], byColor={}
- for(const [j,[label,file]] of [...fpsColors,...earthColors].entries()){
-   const path='vessels/'+key+'-'+file
-   byColor[colors[j]]=key==='Facet_Vault'?['-plant','','-top'].map(suffix=>path+suffix+'.webp?v=13'):[path+'-plant.webp?v=8',path+'.webp?v=8']
+for(const [key,volume,size,description,initial,photo] of models){
+ const i=data.length, light=Boolean(photo), earthOnly=light||key==='Porous_Totem'
+ const colors=finishes.colors.slice(earthOnly?fpsColors.length:0),byColor={}
+ const first=finishes.colors[initial]
+ for(const [j,[label,file]] of (earthOnly?earthColors:[...fpsColors,...earthColors]).entries()){
+   const path=light?'light/'+photo+'-'+file:'vessels/'+key+'-'+file
+   const views=light?['-day','-night','-empty']:key==='Facet_Vault'?['-plant','','-top']:['-plant','']
+   byColor[colors[j]]=views.map(v=>path+v+'.webp?v=14')
  }
- data.push({i,name:key.replaceAll('_',' '),cat:3,key:key,cm3:volume,days:'10〜14',
-   size:'約 '+size,material:'マットPLA',color:colors[initial],desc:description+' 植物は付属しません。',
-   keywords:key+' 鉢植え 鉢 プランター 土左官塗り'})
- options[i]={colors,byColor,images:byColor[colors[initial]],variants:planterVariants[key]||{}}
+ data.push({i,name:light?'Light '+key.slice(-1):key.replaceAll('_',' '),cat:3,key,light,earthOnly,padding:key==='Light1'?25:30,cm3:volume,days:'10〜14',
+   size:'約 '+size,material:'マットPLA',color:first,desc:description+' 植物は付属しません。',
+   keywords:key+' 鉢植え 鉢 プランター 土左官塗り'+(light?' Lighting ランプ 照明付きプランター '+description:'')})
+ options[i]={colors,byColor,images:byColor[first],variants:planterVariants[key]||{}}
 }
 const isEarth=c=>c.startsWith('土左官塗り・')
 const priceFor=(p,c)=>p.price+(isEarth(c)?earthYen:0)
@@ -135,12 +145,11 @@ for (const p of data) {
   p.byColor = o.byColor || {}
   if(p.cat===3){
     const galleryImages=p.byColor[p.color]
-    galleryImages[0]='look/'+p.key+'.webp'+(p.key==='Facet_Vault'?'?v=13':'')
     if(['Porous_Totem','Tensile_Vessel'].includes(p.key)) galleryImages.push('look/'+p.key+'-detail.webp')
   }
   p.variants = o.variants || {}
 }
-const cats=['All','Pen Holders','Miniatures','Planters']
+const cats=['All','Pen Holders','Miniatures','Planters','Lighting']
 const yen=n=>'¥'+n.toLocaleString('ja-JP'), $=id=>document.getElementById(id), drawer=$('drawer')
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const photos=(p,c)=>p.byColor[c]?.length ? p.byColor[c] : p.images
@@ -171,7 +180,7 @@ function render(){
 $('filters').innerHTML=cats.map((c,i)=>`<button aria-pressed="${i===cat}" class="${i===cat?'active':''}" onclick="cat=${i};render()">${c}</button>`).join('')
 let n=$('sort').selectedIndex
 $('sortname').textContent=n?$('sort').value:'Sort by'
-let a=data.filter(p=>!cat||p.cat===cat)
+let a=data.filter(p=>!cat||p.cat===cat||(cat===4&&p.light))
 if(!n)a.sort((a,b)=>Number(b.i===flowerIndex)-Number(a.i===flowerIndex))
 if(n)a.sort((a,b)=>(currentPrice(a)-currentPrice(b))*(n===1?1:-1))
 $('products').innerHTML=a.map(p=>`<button class="card" onclick="detail(${p.i})"><span class="photo"><img loading="lazy" src="${esc(photos(p,chosen(p))[0])}" alt="${esc(p.name)} ${esc(chosen(p))}"></span><span class="desc"><span class="info"><span class="name">${esc(p.name)}</span><span class="price">${yen(currentPrice(p))}${isEarth(chosen(p))?" · 土左官":""}</span></span><span class="plus">+</span></span></button>`).join('')}
@@ -210,7 +219,7 @@ document.head.append(sheet)
 
 function gallery(p,c,position=0){
   const urls=photos(p,c), n=urls.length
-  const caption=k=>p.cat===3?['植物あり','植物なし',p.i===3?'上下を分けた状態・植物あり':p.key==='Facet_Vault'?'上から見た開口':'植栽の詳細'][k]:'写真 '+(k+1)
+  const caption=k=>p.light?['昼の姿','夜の点灯','植物なし'][k]:p.cat===3?['植物あり','植物なし',p.i===3?'上下を分けた状態・植物あり':p.key==='Facet_Vault'?'上から見た開口':'植栽の詳細'][k]:'写真 '+(k+1)
   $('gallery').innerHTML=`<div class="gal ${n>1?'many':''}">
     <div class="gal-track" tabindex="0" aria-label="商品写真">${urls.map((u,k)=>
       `<img draggable="false" src="${esc(u)}" alt="${esc(p.name)} ${esc(c)} ${caption(k)}">`).join('')}</div>
@@ -219,7 +228,7 @@ function gallery(p,c,position=0){
       <span class="gal-count" aria-live="polite">${caption(0)}　1 / ${n}</span>`:''}</div>
     ${n>1?`<div class="gal-nav">${urls.map((u,k)=>
       `<button aria-current="${k===0}" aria-label="${caption(k)} を表示"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}`
-  $('photoNote').textContent=p.cat===3?c+' ｜ 植物は付属しません。画像は仕上がりのイメージです。':p.colors.length>1?c+' ｜ 色はシミュレーションです。実物とは異なる場合があります。':'画像はイメージです。実物とは色味や細部が異なる場合があります。'
+  $('photoNote').textContent=p.cat===3?c+' ｜ 植物は付属しません。色や質感・形状はイメージです。':p.colors.length>1?c+' ｜ 色はシミュレーションです。実物とは異なる場合があります。':'画像はイメージです。実物とは色味や細部が異なる場合があります。'
   if(n===1)return
   const root=$('gallery'),track=root.querySelector('.gal-track')
   const thumbs=root.querySelectorAll('.gal-nav button'),count=root.querySelector('.gal-count')
@@ -269,13 +278,14 @@ function change(id,d){
 }
 function detail(i,j=choices[i]){
   const p=data[i];q=1
-  show(cats[p.cat]+' / '+String(i+1).padStart(2,'0'),`
+  show((p.light?'Lighting':cats[p.cat])+' / '+String(i+1).padStart(2,'0'),`
     <div id="gallery"></div>
     <h1>${esc(p.name)}</h1><strong id="unitPrice" aria-live="polite">${yen(priceFor(p,p.colors[j]))}</strong> <small>（税込・国内送料込）</small>
     ${p.colors.length===1 ? row(p.cat===2?'仕上げ':'カラー',chip(p.color)+' '+(p.color==='Milky White'?'ミルキーホワイト':esc(p.color))) : `<fieldset class="filament"><legend>${p.cat===3?'仕上げとカラー':'フィラメントカラー'}</legend>
-    ${p.cat===3?'<div class="finish">マットPLA</div>':''}
-    ${p.colors.map((c,k)=>`${p.cat===3&&k===fpsColors.length?'<div class="finish">土左官塗り　＋'+yen(earthYen)+'</div>':''}<label><input type="radio" name="filament" value="${k}" ${j===k?'checked':''}>
+    ${p.earthOnly?'<div class="finish">土左官塗りのみ</div>':p.cat===3?'<div class="finish">マットPLA</div>':''}
+    ${p.colors.map((c,k)=>`${p.cat===3&&!p.earthOnly&&k===fpsColors.length?'<div class="finish">土左官塗り　＋'+yen(earthYen)+'</div>':''}<label><input type="radio" name="filament" value="${k}" ${j===k?'checked':''}>
       <span>${chip(c)}${esc(c.replace("土左官塗り・",""))}</span></label>`).join('')}</fieldset>`}
+    ${p.light?'<small style="display:block;margin:8px 0">土左官仕上げ・照明代（2,000円）込み</small>':''}
     <small class="color-note" id="photoNote"></small>
     ${live?"":"<small>デモストアです。発送目安は仮設定です。</small>"}<p>発送目安　ご注文から ${p.days} 営業日</p>
     <div class="row"><div id="pick">${qty(1,-1)}</div>
@@ -337,5 +347,5 @@ function about(){
      <p>ギリシャ語の<span lang="el"> όραμα </span>（órama）は、ビジョンや心に描く理想像を意味します。ものをつくる手と、まだ見ぬ形を思い描く力。TEKORAという名前に、この二つを重ねました。</p>
    </article>`+backButton)
 }
-function guide(){show('Shopping Guide','<h2>ご注文について</h2><p>'+(live?'カートからShopifyの購入画面で配送先とお支払い方法を指定してください。':'現在はサンプルストアです。掲載画像はイメージです。デモ決済では注文されません。')+'</p><h2>発送と送料</h2><p>受注後に製作します。各商品ページの営業日数は発送までの目安です。表示価格には1点ごとに国内送料が含まれています。複数点の場合も商品ごとに梱包し、追加送料はかかりません。</p><h2>お手入れ</h2><p>乾いた柔らかい布で拭き、直射日光や高温になる場所を避けてください。ミニチュアは脚や肘掛けを引っ張らず、座面を支えてお持ちください。</p>'+backButton)}
+function guide(){show('Shopping Guide','<h2>ご注文について</h2><p>'+(live?'カートからShopifyの購入画面で配送先とお支払い方法を指定してください。':'現在はサンプルストアです。掲載画像はイメージです。デモ決済では注文されません。')+'</p><h2>発送と送料</h2><p>受注後に製作します。Light 1〜3とPorous Totemは土左官塗りのみです。Light 1〜3は照明代を含みます。各商品ページの営業日数は発送までの目安です。表示価格には1点ごとに国内送料が含まれています。複数点の場合も商品ごとに梱包し、追加送料はかかりません。</p><h2>お手入れ</h2><p>乾いた柔らかい布で拭き、直射日光や高温になる場所を避けてください。ミニチュアは脚や肘掛けを引っ張らず、座面を支えてお持ちください。</p>'+backButton)}
 save();layout(false);render()
