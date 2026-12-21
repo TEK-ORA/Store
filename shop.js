@@ -114,7 +114,7 @@ for(const [key,volume,size,description,initial] of models){
  const i=data.length, colors=[...finishes.colors], byColor={}
  for(const [j,[label,file]] of [...fpsColors,...earthColors].entries()){
    const path='vessels/'+key+'-'+file
-   byColor[colors[j]]=key==='Facet_Vault'?['-plant','','-top'].map(suffix=>path+suffix+'.webp?v=11'):[path+'-plant.webp?v=8',path+'.webp?v=8']
+   byColor[colors[j]]=key==='Facet_Vault'?['-plant','','-top'].map(suffix=>path+suffix+'.webp?v=12'):[path+'-plant.webp?v=8',path+'.webp?v=8']
  }
  data.push({i,name:key.replaceAll('_',' '),cat:3,key:key,cm3:volume,days:'10〜14',
    size:'約 '+size,material:'マットPLA',color:colors[initial],desc:description+' 植物は付属しません。',
@@ -135,7 +135,7 @@ for (const p of data) {
   p.byColor = o.byColor || {}
   if(p.cat===3){
     const galleryImages=p.byColor[p.color]
-    galleryImages[0]='look/'+p.key+'.webp'+(p.key==='Facet_Vault'?'?v=11':'')
+    galleryImages[0]='look/'+p.key+'.webp'+(p.key==='Facet_Vault'?'?v=12':'')
     if(['Porous_Totem','Tensile_Vessel'].includes(p.key)) galleryImages.push('look/'+p.key+'-detail.webp')
   }
   p.variants = o.variants || {}
