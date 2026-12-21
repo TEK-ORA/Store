@@ -50,3 +50,6 @@ Facet Vault、Four Feet、Tensile Vessel、Tilted Loopは非多様体や開い�
 初期状態はデモです。shopDomainと、fpsColorsの6色、options[1]とoptions[2]各1件、finishes.variantsの10色、planterVariantsの6商品×10色と土左官限定の4商品×4色の計94件に固有のShopifyバリエーションIDを設定します。色名はfinishes.variantsと同じ文字列です。価格はShopify側にも同額を登録します。秘密鍵は不要です。
 
 Shopify側も国内配送料を0円に設定し、重複請求を避けてください。
+
+## 照明の画像更新
+3枚目は各STLを斜め上から見た図を参照し、植え込み口が見える向きにしたイメージです。Light 2は左右のSTLを一組とし、丸い穴が下側になる向きで確認しました。実物と開口寸法や微細な形状が異なる場合があります。外側と内壁の色は同じ土左官仕上げを想定し、点灯時は光源色と陰影を反映しています。3枚とも表示順は昼、夜、植物なしです。

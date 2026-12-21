@@ -124,7 +124,7 @@ for(const [key,volume,size,description,initial,photo] of models){
  for(const [j,[label,file]] of (earthOnly?earthColors:[...fpsColors,...earthColors]).entries()){
    const path=light?'light/'+photo+'-'+file:'vessels/'+key+'-'+file
    const views=light?['-day','-night','-empty']:key==='Facet_Vault'?['-plant','','-top']:['-plant','']
-   byColor[colors[j]]=views.map(v=>path+v+'.webp?v=14')
+   byColor[colors[j]]=views.map(v=>path+v+(light?'.webp?v=15':'.webp?v=14'))
  }
  data.push({i,name:light?'Light '+key.slice(-1):key.replaceAll('_',' '),cat:3,key,light,earthOnly,padding:key==='Light1'?25:30,cm3:volume,days:'10〜14',
    size:'約 '+size,material:'マットPLA',color:first,desc:description+' 植物は付属しません。',
@@ -219,7 +219,7 @@ document.head.append(sheet)
 
 function gallery(p,c,position=0){
   const urls=photos(p,c), n=urls.length
-  const caption=k=>p.light?['昼の姿','夜の点灯','植物なし'][k]:p.cat===3?['植物あり','植物なし',p.i===3?'上下を分けた状態・植物あり':p.key==='Facet_Vault'?'上から見た開口':'植栽の詳細'][k]:'写真 '+(k+1)
+  const caption=k=>p.light?['昼の姿','夜の点灯','植物なし・植え込み口'][k]:p.cat===3?['植物あり','植物なし',p.i===3?'上下を分けた状態・植物あり':p.key==='Facet_Vault'?'上から見た開口':'植栽の詳細'][k]:'写真 '+(k+1)
   $('gallery').innerHTML=`<div class="gal ${n>1?'many':''}">
     <div class="gal-track" tabindex="0" aria-label="商品写真">${urls.map((u,k)=>
       `<img draggable="false" src="${esc(u)}" alt="${esc(p.name)} ${esc(c)} ${caption(k)}">`).join('')}</div>
