@@ -499,7 +499,7 @@ h2 {
 #filters {flex-wrap:wrap}
 @media(min-width:1050px){#products:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .story-art{display:flex;gap:4px}
-.story-art img{width:calc(50% - 2px);object-fit:cover;aspect-ratio:4/5}
+.story-art img{width:calc(50% - 2px);object-fit:cover;aspect-ratio:1/1}
 .story h1{font:500 42px/1.2 Arial;letter-spacing:-2px}
 .story h2{font-size:clamp(15px,4.2vw,20px);margin:15px 0}
 .story p{font-size:14px;line-height:1.95}

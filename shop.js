@@ -82,7 +82,7 @@ const earthColors=[
 ]
 const pot={i:3,name:'Facet Planter',cat:3,key:'pot',cm3:2036.86,
  days:'10〜14',size:'約 W295 × D336 × H442',
- material:'マットPLA',color:'Mint Green',
+ material:'マットPLA',color:'土左官塗り・ベージュ',
  desc:'上下のパーツがかみ合い、菱形の面がひとつにつながる鉢。稜線が際立つマットPLAと、土の粒が細かな陰影をつくる土左官塗りから選べます。サイズは塗り前の上下セットの外寸です。植物は付属しません。',
  keywords:'鉢植え 鉢 プランター 土左官塗り Vase21'}
 data.push(pot)
@@ -101,9 +101,9 @@ finishes.images=finishes.byColor[pot.color]
 // STL名、体積（cm³）、仕上げ前の外寸（mm）、説明、初期色
 const models=[
  ['Porous_Totem',1016.755+722.618+717.826,'W388 × D396 × H900','くぼみが縦に連なる、彫刻のようなプランター。A・B・Cの3パーツを積み重ねた姿です。3点を1セットでお届けします。',9],
- ['Tensile_Vessel',511.64,'W231 × D270 × H318','膜を引き上げたような曲面から、高さの異なる4つの開口が立ち上がります。小さな植物を組み合わせて、立体的な植栽を楽しめます。',6],
+ ['Tensile_Vessel',511.64,'W231 × D270 × H318','膜を引き上げたような曲面から、高さの異なる4つの開口が立ち上がります。小さな植物を組み合わせて、立体的な植栽を楽しめます。',9],
  ['Bloom_Funnels',583.087,'W300 × D300 × H293','ひとつの台座から3つの漏斗が枝分かれ。広がりの違う葉を並べると、それぞれの輪郭が際立ちます。',1],
- ['Facet_Vault',784.3,'W304 × D304 × H160','連続するアーチの上に、小さな植栽スペースを格子状に並べました。正面からは脚の間を抜ける光も楽しめます。',8],
+ ['Facet_Vault',784.3,'W304 × D304 × H160','連続するアーチの上に、形も大きさも異なる18の多角形の開口が広がります。正面からは脚の間を抜ける光も楽しめます。',8],
  ['Four_Feet',215.60,'W163 × D163 × H181','ふくらみのある器を4本の短い脚で支えます。丸みを帯びた脚の間から、台の上に小さな影がのぞきます。',3],
  ['Inflated_Diamond',1200.554,'W419 × D413 × H420','菱形の面がふくらみながら連なる大ぶりの鉢。光の向きに合わせて凹凸の陰影が変わります。',7],
  ['Tilted_Loop',112.355,'W172 × D231 × H87','斜めに立ち上がる縁が、低く広がる台座へなめらかにつながります。見る方向によって開口の形が変化します。',4],
@@ -114,7 +114,7 @@ for(const [key,volume,size,description,initial] of models){
  const i=data.length, colors=[...finishes.colors], byColor={}
  for(const [j,[label,file]] of [...fpsColors,...earthColors].entries()){
    const path='vessels/'+key+'-'+file
-   byColor[colors[j]]=[path+'-plant.webp?v=8',path+'.webp?v=8']
+   byColor[colors[j]]=key==='Facet_Vault'?['-plant','','-top'].map(suffix=>path+suffix+'.webp?v=11'):[path+'-plant.webp?v=8',path+'.webp?v=8']
  }
  data.push({i,name:key.replaceAll('_',' '),cat:3,key:key,cm3:volume,days:'10〜14',
    size:'約 '+size,material:'マットPLA',color:colors[initial],desc:description+' 植物は付属しません。',
@@ -133,6 +133,11 @@ for (const p of data) {
   p.images = o.images
   p.colors = [...new Set(o.colors?.length ? o.colors : [p.color])]
   p.byColor = o.byColor || {}
+  if(p.cat===3){
+    const galleryImages=p.byColor[p.color]
+    galleryImages[0]='look/'+p.key+'.webp'+(p.key==='Facet_Vault'?'?v=11':'')
+    if(['Porous_Totem','Tensile_Vessel'].includes(p.key)) galleryImages.push('look/'+p.key+'-detail.webp')
+  }
   p.variants = o.variants || {}
 }
 const cats=['All','Pen Holders','Miniatures','Planters']
@@ -205,7 +210,7 @@ document.head.append(sheet)
 
 function gallery(p,c,position=0){
   const urls=photos(p,c), n=urls.length
-  const caption=k=>p.cat===3?['植物あり','植物なし','上下を分けた状態・植物あり'][k]:'写真 '+(k+1)
+  const caption=k=>p.cat===3?['植物あり','植物なし',p.i===3?'上下を分けた状態・植物あり':p.key==='Facet_Vault'?'上から見た開口':'植栽の詳細'][k]:'写真 '+(k+1)
   $('gallery').innerHTML=`<div class="gal ${n>1?'many':''}">
     <div class="gal-track" tabindex="0" aria-label="商品写真">${urls.map((u,k)=>
       `<img draggable="false" src="${esc(u)}" alt="${esc(p.name)} ${esc(c)} ${caption(k)}">`).join('')}</div>
@@ -227,7 +232,7 @@ function gallery(p,c,position=0){
     count.textContent=caption(k)+'　'+(k+1)+' / '+n
     thumbs.forEach((t,i)=>t.setAttribute('aria-current',String(k===i)))
   }
-  if(position>0){track.scrollLeft=Math.min(n-1,position)*track.clientWidth;track.onscroll()}
+  if(position>0&&position<n){track.scrollLeft=Math.min(n-1,position)*track.clientWidth;track.onscroll()}
   thumbs.forEach((t,k)=>t.onclick=()=>go(k))
   root.querySelector('.gal-prev').onclick=()=>go(index()-1)
   root.querySelector('.gal-next').onclick=()=>go(index()+1)
@@ -322,7 +327,7 @@ function menu(){show('Menu','<button class="outline" onclick="homePage()">Shop</
 function about(){
  show('About TEKORA',`
    <article class="story">
-     <div class="story-art"><img src="vessels/Porous_Totem-beige.webp?v=8" alt="土左官仕上げのPorous Totem"><img src="vessels/Inflated_Diamond-white-plant.webp?v=8" alt="植物を入れたInflated Diamond"></div>
+     <div class="story-art"><img src="look/Porous_Totem.webp" alt="土左官仕上げのPorous Totem"><img src="look/Tensile_Vessel.webp" alt="植物を入れたTensile Vessel"></div>
      <h1>TEKORA</h1>
      <h2>想像を、技術によって実体化する。</h2>
      <p>デジタル空間で構想された自由な幾何学を、デジタルファブリケーションによって現実のプロダクトへと変換する。</p>
